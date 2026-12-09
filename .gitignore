@@ -2,3 +2,5 @@
 /.README.md.html
 /.env
 .idea/
+__pycache__/
+*.py[cod]

@@ -26,7 +26,7 @@ begin
         adjusted_timestamp = timestamp_text::timestamptz at time zone 'UTC';
 
     else
-    /* Round to 6 digits, then add a tenth of a microsecond to avoid collisions. */
+    /* Round to 6 digits, then add one microsecond, PostgreSQL's smallest timestamp step. */
       adjusted_timestamp = timestamp_text::timestamptz at time zone 'UTC' + interval '0.000001' second;
 
     end case;

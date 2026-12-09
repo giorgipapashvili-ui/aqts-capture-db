@@ -11,40 +11,20 @@ Also included are Docker Compose scripts to:
 
 ### Docker Network
 A named Docker Network is required for local running of the containers. Creating this network facilitates other local container access to the database without having to maintain a massive Docker Compose 
-script encompassing all of the required pieces. The name of this network is provided by the __LOCAL_NETWORK_NAME__ environment variable. The following is a sample command for creating your own local network. In this example the name is aqtsNet and the ip addresses will be 172.26.0.x
+script encompassing all of the required pieces. The name of this network is provided by the __LOCAL_NETWORK_NAME__ environment variable. The following is a sample command for creating your own local network. In this example the name is aqts_capture and the IP addresses will be 172.26.0.x.
 
 ```
-docker network create --subnet=172.26.0.0/16 aqtsNet
+docker network create --subnet=172.26.0.0/16 aqts_capture
 ```
 
 ### Environment variables
-In order to use the docker compose scripts, you will need to create a .env file in the project directory containing 
-the following (shown are example values):
+To use the Docker Compose scripts, copy the local-development template and adjust its values as needed:
 
 ```
-POSTGRES_PASSWORD=<changeMe>
-
-AQTS_DATABASE_ADDRESS=<database_address>
-AQTS_DATABASE_NAME=<database_name>
-AQTS_DB_OWNER_USERNAME=<db_owner>
-AQTS_DB_OWNER_PASSWORD=<changeMe>
-
-AQTS_SCHEMA_NAME=<schema_name>
-AQTS_SCHEMA_OWNER_USERNAME=<schema_owner>
-AQTS_SCHEMA_OWNER_PASSWORD=<changeMe>
-
-LOCAL_NETWORK_NAME=<aqts_capture>
-
-DB_IPV4=<172.26.0.2>
-DB_PORT=<5444>
-DB_CI_IPV4=<172.25.0.4>
-DB_CI_PORT=<5435>
-LIQUIBASE_IPV4=<172.26.0.3>
-
-LIQUIBASE_VERSION=<3.8.5>
-JDBC_JAR=<postgresql-42.2.9.jar>
-
+cp .env.example .env
 ```
+
+The values in `.env.example` are disposable local-development defaults only. Do not use them for shared or production databases. The `.env` file is ignored by Git.
 
 #### Environment variable definitions
 
@@ -71,13 +51,26 @@ JDBC_JAR=<postgresql-42.2.9.jar>
 * **JDBC_JAR** - The jdbc driver to install.
 
 ### Testing Liquibase scripts
-The Liquibase scripts can be tested locally by spinning up the generic database (db) and the liquibase container.
+Create the Docker network once, then test the Liquibase scripts by starting the database and Liquibase containers:
 
 ```
-% docker-compose up -d db
-% docker-compose up liquibase
+docker network create --subnet=172.26.0.0/16 aqts_capture
+docker-compose up -d db
+docker-compose up liquibase
 ```
 
 The local file system is mounted into the liquibase container. This allows you to change the liquibase and shell scripts and run the changes by just re-launching the liquibase container. Note that all standard Liquibase caveats apply.
 
 The postgres database will be available on your localhost's port DB_PORT, allowing for visual inspection of the results.
+
+### IDE MCP configuration
+
+The workspace includes OAuth-based AQTS MCP connection settings for VS Code in `.vscode/mcp.json` and Theia in `.theia/settings.json`. Both point to `https://alprojects.duckdns.org/mcp`; credentials are not stored in the repository. Theia uses OAuth 2.1 with dynamic client registration and stores authorization in its credential store. Start `aqts-mediator` from Theia's MCP configuration or command palette and complete the browser sign-in when prompted.
+
+The AQTS control-plane endpoints are separate from the MCP server. If they return `404`, status synchronization and worker enrollment are unavailable until the server exposes those routes; the IDE MCP configuration alone does not publish worker state.
+
+Run `scripts/aqts-platform-check.sh` or the VS Code task **AQTS: Check platform readiness** to check IDE configuration, public OAuth metadata, the unauthenticated MCP transport, federation route availability, and local Compose validity. The check never exchanges OAuth credentials. A `401` from the MCP endpoint before IDE sign-in is expected; `404` on federation routes means the current service deployment does not expose those control APIs.
+
+In Theia, enable AI features if they are disabled, then start `aqts-mediator` from the MCP Configuration view and complete the OAuth prompt in the browser. Theia stores authorization in its credential store. In VS Code, open the workspace MCP servers view and start `aqts-mediator`; complete the IDE-managed OAuth authorization if prompted. Do not copy tokens into `.vscode/mcp.json`, `.theia/settings.json`, `.mcp.json`, or `.env`.
+
+The project Git remote is the `usgs/aqts-capture-db` repository. Changes remain local until reviewed and pushed through the normal Git workflow; this workspace does not automatically publish database changes or alter the remote domain.

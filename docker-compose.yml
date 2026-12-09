@@ -1,4 +1,3 @@
-version: '3.7'
 services:
 
   ciDB:
@@ -63,5 +62,5 @@ services:
 
 networks:
   aqts_capture:
-    external:
-      name: ${LOCAL_NETWORK_NAME}
+    name: ${LOCAL_NETWORK_NAME}
+    external: true

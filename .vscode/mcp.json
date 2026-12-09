@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "aqts-mediator": {
+      "type": "http",
+      "url": "https://alprojects.duckdns.org/mcp"
+    }
+  }
+}

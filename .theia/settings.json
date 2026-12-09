@@ -1,0 +1,15 @@
+{
+  "ai-features.mcp.mcpServers": {
+    "aqts-mediator": {
+      "serverUrl": "https://alprojects.duckdns.org/mcp",
+      "oauth": {
+        "enabled": true,
+        "clientId": "aqts_theia_ide_bridge_v1",
+        "authorizationServer": "https://alprojects.duckdns.org",
+        "resource": "https://alprojects.duckdns.org/mcp",
+        "scopes": ["aqts"]
+      },
+      "autostart": true
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+	"mcpServers": {
+		"aqts": {
+			"type": "http",
+			"url": "https://alprojects.duckdns.org/mcp",
+			"tools": [
+				"*"
+			]
+		}
+	}
+}

@@ -9,6 +9,6 @@ databaseChangeLog:
       file: "triggerSetTimestampDiscreteGroundWater/changeLog.yml"
       relativeToChangelogFile: true
 
-  - inlude:
+  - include:
       file: "triggerSetTimestampGroundwaterStatisticalDailyValue/changeLog.yml"
       relativeToChangelogFile: true
