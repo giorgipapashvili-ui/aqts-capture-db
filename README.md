@@ -74,3 +74,22 @@ Run `scripts/aqts-platform-check.sh` or the VS Code task **AQTS: Check platform 
 In Theia, enable AI features if they are disabled, then start `aqts-mediator` from the MCP Configuration view and complete the OAuth prompt in the browser. Theia stores authorization in its credential store. In VS Code, open the workspace MCP servers view and start `aqts-mediator`; complete the IDE-managed OAuth authorization if prompted. Do not copy tokens into `.vscode/mcp.json`, `.theia/settings.json`, `.mcp.json`, or `.env`.
 
 The project Git remote is the `usgs/aqts-capture-db` repository. Changes remain local until reviewed and pushed through the normal Git workflow; this workspace does not automatically publish database changes or alter the remote domain.
+
+### Windows and Theia synchronization
+
+On Windows, install Git and, for Docker validation, Docker Desktop. Clone or synchronize the personal fork with the PowerShell bootstrap:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\windows-sync.ps1
+```
+
+The script uses `%USERPROFILE%\aqts-capture-db` by default. A custom location or fork can be supplied:
+
+```powershell
+.\scripts\windows-sync.ps1 -Workspace "C:\workspaces\aqts-capture-db" -Fork "your-user/aqts-capture-db"
+```
+
+It configures `origin` for the personal fork and `upstream` for `usgs/aqts-capture-db`, fetches both remotes, fast-forwards `master`, creates a local `.env` from `.env.example`, validates OAuth discovery and the MCP transport, and validates Docker Compose when Docker is available. No credentials or OAuth tokens are written by the script.
+
+Open the synchronized directory in Theia, enable AI features, open MCP Configuration or the Command Palette, start `aqts-mediator`, and complete the browser sign-in. Theia stores the authorization in its credential store. Federation control-plane routes must expose `/all-chat-control.json`, `/api/health`, `/worker_exchange`, and `/api/ports`; the MCP configuration alone does not enable those routes.
