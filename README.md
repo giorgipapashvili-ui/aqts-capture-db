@@ -90,6 +90,6 @@ The script uses `%USERPROFILE%\aqts-capture-db` by default. A custom location or
 .\scripts\windows-sync.ps1 -Workspace "C:\workspaces\aqts-capture-db" -Fork "your-user/aqts-capture-db"
 ```
 
-It configures `origin` for the personal fork and `upstream` for `usgs/aqts-capture-db`, fetches both remotes, fast-forwards `master`, creates a local `.env` from `.env.example`, validates OAuth discovery and the MCP transport, and validates Docker Compose when Docker is available. No credentials or OAuth tokens are written by the script.
+It configures `origin` for the personal fork and `upstream` for `usgs/aqts-capture-db`, fetches both remotes, and fast-forwards `master` from the personal fork. It stops before syncing if the worktree has uncommitted changes; upstream commits are fetched but are not merged automatically. The script creates a local `.env` from `.env.example`, validates OAuth discovery and the MCP transport, and validates Docker Compose when Docker is available. No credentials or OAuth tokens are written by the script.
 
 Open the synchronized directory in Theia, enable AI features, open MCP Configuration or the Command Palette, start `aqts-mediator`, and complete the browser sign-in. Theia stores the authorization in its credential store. Federation control-plane routes must expose `/all-chat-control.json`, `/api/health`, `/worker_exchange`, and `/api/ports`; the MCP configuration alone does not enable those routes.
